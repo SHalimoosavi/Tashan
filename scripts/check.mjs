@@ -167,10 +167,14 @@ if(!read('index.html').includes('Pillar No. 36, Mehdipatnam Road, Rethibowli, Gu
 if(!read('index.html').includes('Zaki Ali Najafi'))fail('owner not visible on homepage');
 if(!read('index.html').includes('name="twitter:image"'))fail('Twitter image missing');
 const homeHtml=read('index.html');
-if(!homeHtml.includes('src="assets/img/tashan-logo.webp?v=2"')||!homeHtml.includes('srcset="assets/img/tashan-logo-450.webp?v=2 450w, assets/img/tashan-logo.webp?v=2 1000w"'))fail('hero logo src/srcset missing or incorrect');
-if(!homeHtml.includes('width="1000" height="749" alt="Tashan Clothing logo" fetchpriority="high"'))fail('hero logo dimensions/alt/fetchpriority incorrect');
-if(!homeHtml.includes('assets/img/tashan-logo.png?v=2'))fail('JSON-LD PNG logo URL missing');
-for(const page of pages){const body=read(page);if(page!=='404.html'&&!body.includes('brand-wordmark'))fail(page+': TASHAN header wordmark missing');if(/<a class="brand"[^>]*><img/.test(body))fail(page+': image-based header logo remains');if(!body.includes('favicon-64.png?v=2'))fail(page+': favicon cache version missing');if(page!=='404.html'&&(!body.includes('tashan-clothing-og.jpg?v=2')||!body.includes('tashan-logo.png?v=2')))fail(page+': refreshed OG/Twitter/JSON-LD logo URL missing');}
+if(!homeHtml.includes('Photos from our store'))fail('store gallery heading missing');
+if((homeHtml.match(/class="g-item"/g)||[]).length!==8)fail('gallery must contain exactly 8 photo buttons');
+if(!homeHtml.includes('class="hero-mosaic"'))fail('product photo hero mosaic missing');
+for(const slug of ['t-shirts','hoodies','jackets']){if(!homeHtml.includes('data-catalogue-price="'+slug+'"'))fail('hero price must load from catalogue for '+slug);if(!homeHtml.includes('href="'+slug+'/"'))fail('hero category link missing '+slug);}
+if(!homeHtml.includes('id="lightbox"')||!homeHtml.includes('class="lb-close"'))fail('accessible gallery lightbox markup missing');
+for(const file of pages){const body=read(file);for(const m of body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){try{const graph=JSON.parse(m[1]);const withoutLogo=JSON.parse(JSON.stringify(graph));for(const item of withoutLogo['@graph']||[])if(item&&typeof item==='object')delete item.logo;if(JSON.stringify(withoutLogo).includes('tashan-logo'))fail(file+': logo URL is allowed only in JSON-LD logo property');}catch(e){fail(file+': could not validate JSON-LD logo placement');}}for(const tag of body.match(/<img\b[^>]*>/g)||[]){if(/tashan-logo(?:-450)?\.webp|tashan-logo\.png/.test(tag))fail(file+': logo used as an in-content image');if(/class="(?:hero-tile|g-item)[^"]*"/.test(tag)&&(!/\balt="[^"]+"/.test(tag)||!/\bwidth="\d+"/.test(tag)||!/\bheight="\d+"/.test(tag)))fail(file+': hero/gallery image missing alt, width or height');}for(const m of body.matchAll(/\bsrcset="([^"]+)"/g))if(/tashan-logo(?:-450)?\.webp|tashan-logo\.png/.test(m[1]))fail(file+': logo used in srcset');}
+if(!homeHtml.includes('src="assets/img/products/t-shirts-400.webp"')||!homeHtml.includes('fetchpriority="high" loading="eager"'))fail('first hero tile must load eagerly with high priority');
+if(!homeHtml.includes('assets/img/products/hoodies-400.webp')||!homeHtml.includes('assets/img/products/jackets-400.webp'))fail('hero hoodie/jacket product images missing');
 
 if(!read('index.html').includes('assets/img/tashan-clothing-og.jpg'))fail('OG image missing');
 if(!read('index.html').includes('maps.app.goo.gl/PUaPwjbn9ULBw21NA'))fail('Google Maps directions link missing');
