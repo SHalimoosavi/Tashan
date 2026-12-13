@@ -199,18 +199,18 @@ const referencedVideoFiles = new Set();
 for (const file of pages) {
  const html=read(file);
  const assetPath=(value)=>file==='index.html'?value:(value.startsWith('../')?value.slice(3):value);
- const videoTags=[...html.matchAll(/<video\\b[\\s\\S]*?<\\/video>/g)];
- const videoCards=[...html.matchAll(/<article class="store-video-card">[\\s\\S]*?<\\/article>/g)];
+ const videoTags=[...html.matchAll(/<video\b[\s\S]*?<\/video>/g)];
+ const videoCards=[...html.matchAll(/<article class="store-video-card">[\s\S]*?<\/article>/g)];
  for(const card of videoCards) {
   if(!card[0].includes('data-video-price=')||!card[0].includes('data-video-order='))fail(file+': video card price/order must be catalogue-backed');
  }
  for (const match of videoTags) {
   const tag=match[0];
-  const poster=tag.match(/\\bposter="([^"]+)"/)?.[1];
-  const width=tag.match(/\\bwidth="(\\d+)"/)?.[1];
-  const height=tag.match(/\\bheight="(\\d+)"/)?.[1];
-  const aria=tag.match(/\\baria-label="([^"]+)"/)?.[1];
-  const source=tag.match(/<source\\b[^>]*src="([^"]+)"[^>]*type="video\\/mp4"/)?.[1];
+  const poster=tag.match(/\bposter="([^"]+)"/)?.[1];
+  const width=tag.match(/\bwidth="(\d+)"/)?.[1];
+  const height=tag.match(/\bheight="(\d+)"/)?.[1];
+  const aria=tag.match(/\baria-label="([^"]+)"/)?.[1];
+  const source=tag.match(/<source\b[^>]*src="([^"]+)"[^>]*type="video\/mp4"/)?.[1];
   if(!poster||!existsSync(assetPath(poster)))fail(file+': video poster missing or does not exist');
   else {const d=webpDimensions(assetPath(poster));if(!d||d.width!==540||d.height!==960)fail(file+': video poster must be 540x960');}
   if(width!=='540'||height!=='960')fail(file+': video must declare 540x960 dimensions');
@@ -221,7 +221,7 @@ for (const file of pages) {
   if(poster&&!assetPath(poster).startsWith('assets/video/'))fail(file+': video poster must be under assets/video/');
   if(source)referencedVideoFiles.add(assetPath(source));
   if(poster)referencedVideoFiles.add(assetPath(poster));
-  if(/\\bautoplay\\b/.test(tag))fail(file+': video must not use autoplay attribute');
+  if(/\bautoplay\b/.test(tag))fail(file+': video must not use autoplay attribute');
  }
  const expectedVideos=file==='index.html'?3:file==='jeans/index.html'?2:file==='track-pants/index.html'?1:0;
  if(videoTags.length!==expectedVideos)fail(file+': expected '+expectedVideos+' video(s), found '+videoTags.length);
