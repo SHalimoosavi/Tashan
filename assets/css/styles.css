@@ -197,3 +197,12 @@ details p{padding-bottom:1rem;color:#3d3d42}
 }
 
 @media(max-width:699px){.category-page .site-header nav{position:static;display:block;padding:0;background:transparent;border:0;max-height:none;overflow:visible}.category-page .site-header nav ul{flex-direction:row;align-items:center}}
+
+
+/* Transparent logo refresh: typographic header mark and contained hero artwork */
+.brand{display:flex;align-items:center;min-width:0;white-space:nowrap;line-height:1;color:#fff;text-decoration:none}
+.brand-wordmark{display:block;color:#fff;font-family:var(--serif);font-size:1.45rem;font-weight:800;letter-spacing:.14em;line-height:1}
+.logo-panel{border:0;box-shadow:none;box-sizing:border-box;max-width:100%;background:#fff}
+.logo-panel img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.hero-photo{min-width:0;max-width:100%}
+@media(max-width:420px){.brand-wordmark{font-size:1.22rem;letter-spacing:.12em}.bar{gap:.5rem}.logo-panel{padding:.75rem}.hero-photo{width:100%}}
