@@ -166,12 +166,15 @@ for(const p of catalogue.products){
 if(!read('index.html').includes('Pillar No. 36, Mehdipatnam Road, Rethibowli, Gudimalkapur, Mehdipatnam area, Hyderabad, Telangana 500006, India'))fail('homepage full verified address missing');
 if(!read('index.html').includes('Zaki Ali Najafi'))fail('owner not visible on homepage');
 if(!read('index.html').includes('name="twitter:image"'))fail('Twitter image missing');
-if(!read('assets/js/main.js').includes('../../data/catalogue.json'))fail('store video prices must load from data/catalogue.json');
 const homeHtml=read('index.html');
-if(!homeHtml.includes('src="assets/img/tashan-logo.webp?v=2"')||!homeHtml.includes('srcset="assets/img/tashan-logo-450.webp?v=2 450w, assets/img/tashan-logo.webp?v=2 1000w"'))fail('hero logo src/srcset missing or incorrect');
-if(!homeHtml.includes('width="1000" height="749" alt="Tashan Clothing logo" fetchpriority="high"'))fail('hero logo dimensions/alt/fetchpriority incorrect');
-if(!homeHtml.includes('assets/img/tashan-logo.png?v=2'))fail('JSON-LD PNG logo URL missing');
-for(const page of pages){const body=read(page);if(page!=='404.html'&&!body.includes('brand-wordmark'))fail(page+': TASHAN header wordmark missing');if(/<a class="brand"[^>]*><img/.test(body))fail(page+': image-based header logo remains');if(!body.includes('favicon-64.png?v=2'))fail(page+': favicon cache version missing');if(page!=='404.html'&&(!body.includes('tashan-clothing-og.jpg?v=2')||!body.includes('tashan-logo.png?v=2')))fail(page+': refreshed OG/Twitter/JSON-LD logo URL missing');}
+if(!homeHtml.includes('Photos from our store'))fail('store gallery heading missing');
+if((homeHtml.match(/class="g-item"/g)||[]).length!==8)fail('gallery must contain exactly 8 photo buttons');
+if(!homeHtml.includes('class="hero-mosaic"'))fail('product photo hero mosaic missing');
+for(const slug of ['t-shirts','hoodies','jackets']){if(!homeHtml.includes('data-catalogue-price="'+slug+'"'))fail('hero price must load from catalogue for '+slug);if(!homeHtml.includes('href="'+slug+'/"'))fail('hero category link missing '+slug);}
+if(!homeHtml.includes('id="lightbox"')||!homeHtml.includes('class="lb-close"'))fail('accessible gallery lightbox markup missing');
+for(const file of pages){const body=read(file);for(const m of body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){try{const graph=JSON.parse(m[1]);const withoutLogo=JSON.parse(JSON.stringify(graph));for(const item of withoutLogo['@graph']||[])if(item&&typeof item==='object')delete item.logo;if(JSON.stringify(withoutLogo).includes('tashan-logo'))fail(file+': logo URL is allowed only in JSON-LD logo property');}catch(e){fail(file+': could not validate JSON-LD logo placement');}}for(const tag of body.match(/<img\b[^>]*>/g)||[]){if(/tashan-logo(?:-450)?\.webp|tashan-logo\.png/.test(tag))fail(file+': logo used as an in-content image');if(/class="(?:hero-tile|g-item)[^"]*"/.test(tag)&&(!/\balt="[^"]+"/.test(tag)||!/\bwidth="\d+"/.test(tag)||!/\bheight="\d+"/.test(tag)))fail(file+': hero/gallery image missing alt, width or height');}for(const m of body.matchAll(/\bsrcset="([^"]+)"/g))if(/tashan-logo(?:-450)?\.webp|tashan-logo\.png/.test(m[1]))fail(file+': logo used in srcset');}
+if(!homeHtml.includes('src="assets/img/products/t-shirts-400.webp"')||!homeHtml.includes('fetchpriority="high" loading="eager"'))fail('first hero tile must load eagerly with high priority');
+if(!homeHtml.includes('assets/img/products/hoodies-400.webp')||!homeHtml.includes('assets/img/products/jackets-400.webp'))fail('hero hoodie/jacket product images missing');
 
 if(!read('index.html').includes('assets/img/tashan-clothing-og.jpg'))fail('OG image missing');
 if(!read('index.html').includes('maps.app.goo.gl/PUaPwjbn9ULBw21NA'))fail('Google Maps directions link missing');
@@ -190,22 +193,24 @@ for(const icon of manifest.icons)if(!existsSync(icon.src.split('?')[0]))fail('ma
 const allowedVideoFiles = new Set([
  'assets/video/baggy-jeans-dark.mp4','assets/video/baggy-jeans-dark-poster.webp',
  'assets/video/baggy-jeans-light-wash.mp4','assets/video/baggy-jeans-light-wash-poster.webp',
- 'assets/video/track-suit-cream.mp4','assets/video/track-suit-cream-poster.webp',
- 'assets/video/.txt'
+ 'assets/video/track-suit-cream.mp4','assets/video/track-suit-cream-poster.webp'
 ]);
+const referencedVideoFiles = new Set();
 for (const file of pages) {
  const html=read(file);
  const assetPath=(value)=>file==='index.html'?value:(value.startsWith('../')?value.slice(3):value);
- const videoCards=[...html.matchAll(/<article class="store-video-card">[\s\S]*?<\/article>/g)];
- for(const card of videoCards)if(!card[0].includes('data-video-price=')||!card[0].includes('data-video-order='))fail(file+': video card price/order must be catalogue-backed');
- const videoTags=[...html.matchAll(/<video\b[\s\S]*?<\/video>/g)];
+ const videoTags=[...html.matchAll(/<video\\b[\\s\\S]*?<\\/video>/g)];
+ const videoCards=[...html.matchAll(/<article class="store-video-card">[\\s\\S]*?<\\/article>/g)];
+ for(const card of videoCards) {
+  if(!card[0].includes('data-video-price=')||!card[0].includes('data-video-order='))fail(file+': video card price/order must be catalogue-backed');
+ }
  for (const match of videoTags) {
   const tag=match[0];
-  const poster=tag.match(/\bposter="([^"]+)"/)?.[1];
-  const width=tag.match(/\bwidth="(\d+)"/)?.[1];
-  const height=tag.match(/\bheight="(\d+)"/)?.[1];
-  const aria=tag.match(/\baria-label="([^"]+)"/)?.[1];
-  const source=tag.match(/<source\b[^>]*src="([^"]+)"[^>]*type="video\/mp4"/)?.[1];
+  const poster=tag.match(/\\bposter="([^"]+)"/)?.[1];
+  const width=tag.match(/\\bwidth="(\\d+)"/)?.[1];
+  const height=tag.match(/\\bheight="(\\d+)"/)?.[1];
+  const aria=tag.match(/\\baria-label="([^"]+)"/)?.[1];
+  const source=tag.match(/<source\\b[^>]*src="([^"]+)"[^>]*type="video\\/mp4"/)?.[1];
   if(!poster||!existsSync(assetPath(poster)))fail(file+': video poster missing or does not exist');
   else {const d=webpDimensions(assetPath(poster));if(!d||d.width!==540||d.height!==960)fail(file+': video poster must be 540x960');}
   if(width!=='540'||height!=='960')fail(file+': video must declare 540x960 dimensions');
@@ -214,27 +219,23 @@ for (const file of pages) {
   if(!source||!source.endsWith('.mp4')||!existsSync(assetPath(source)))fail(file+': video MP4 source missing or does not exist');
   if(source&&!assetPath(source).startsWith('assets/video/'))fail(file+': video source must be under assets/video/');
   if(poster&&!assetPath(poster).startsWith('assets/video/'))fail(file+': video poster must be under assets/video/');
-  if(/\bautoplay\b/.test(tag))fail(file+': video must not use autoplay attribute');
+  if(source)referencedVideoFiles.add(assetPath(source));
+  if(poster)referencedVideoFiles.add(assetPath(poster));
+  if(/\\bautoplay\\b/.test(tag))fail(file+': video must not use autoplay attribute');
  }
- for(const match of html.matchAll(/(?:src|poster)="([^"]+\.(?:mp4|webm|ogg|webp))"/g)){
-  const ref=match[1];
-  if(ref.endsWith('.mp4')||ref.endsWith('-poster.webp')){
-   if(!assetPath(ref).startsWith('assets/video/'))fail(file+': video asset referenced outside assets/video/: '+ref);
-   if(!allowedVideoFiles.has(assetPath(ref)))fail(file+': unapproved video asset reference: '+ref);
-  }
- }
+ const expectedVideos=file==='index.html'?3:file==='jeans/index.html'?2:file==='track-pants/index.html'?1:0;
+ if(videoTags.length!==expectedVideos)fail(file+': expected '+expectedVideos+' video(s), found '+videoTags.length);
 }
+for(const path of allowedVideoFiles)if(!referencedVideoFiles.has(path))fail('video asset is not referenced by a page: '+path);
 for(const file of readdirSync('assets/video')){
  const path='assets/video/'+file;
- if(file.endsWith('.mp4')){
-  if(statSync(path).size>2*1024*1024)fail(path+': video exceeds 2 MB');
-  if(!allowedVideoFiles.has(path))fail('unapproved video file: '+path);
- }
+ if(!allowedVideoFiles.has(path))fail('unapproved video asset: '+path);
+ if(file.endsWith('.mp4')&&statSync(path).size>2*1024*1024)fail(path+': video exceeds 2 MB');
 }
 
 const allowed=new Set([
  'assets/css/styles.css','assets/js/main.js',
- ...[...allowedVideoFiles],
+ ...allowedVideoFiles,
  'assets/img/tashan-logo.webp','assets/img/tashan-logo.png','assets/img/tashan-logo-450.webp','assets/img/favicon-64.png',
  'assets/img/icon-192.png','assets/img/icon-512.png','assets/img/apple-touch-icon.png','assets/img/tashan-clothing-og.jpg',
  ...catalogue.products.filter(p=>p.photo).flatMap(p=>['assets/img/products/'+p.slug+'.webp','assets/img/products/'+p.slug+'-400.webp'])

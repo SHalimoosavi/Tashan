@@ -207,6 +207,23 @@ details p{padding-bottom:1rem;color:#3d3d42}
 .hero-photo{min-width:0;max-width:100%}
 @media(max-width:420px){.brand-wordmark{font-size:1.22rem;letter-spacing:.12em}.bar{gap:.5rem}.logo-panel{padding:.75rem}.hero-photo{width:100%}}
 
+/* Product-led homepage hero mosaic and accessible store gallery */
+.hero-photo{min-width:0;width:100%;max-width:540px;margin:0 auto}
+.hero-mosaic{list-style:none;margin:0;padding:0;width:100%;height:clamp(330px,42vw,500px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.7rem}
+.hero-mosaic li{min-width:0;min-height:0}.hero-mosaic li:first-child{grid-row:1 / span 2}
+.hero-tile{position:relative;display:flex;width:100%;height:100%;min-width:0;overflow:hidden;background:#292a2d;color:#fff;text-decoration:none}
+.hero-tile img{display:block;width:100%;height:100%;max-width:none;margin:0;border:0;object-fit:cover}
+.hero-tile-caption{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:.35rem;min-width:0;padding:.65rem .7rem;background:#17181b;color:#fff}
+.hero-tile-caption strong{font-size:clamp(.8rem,1.2vw,1rem);line-height:1.2}.hero-tile-caption small{font-size:clamp(.68rem,.95vw,.82rem);white-space:nowrap}
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.gallery li{min-width:0}
+.g-item{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}.g-item img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.lightbox{width:min(94vw,900px);max-width:94vw;max-height:94vh;padding:2.75rem 1rem 1rem;border:0;background:#111;color:#fff}
+.lightbox::backdrop{background:rgba(0,0,0,.86)}.lightbox>img{display:block;width:auto;height:auto;max-width:100%;max-height:82vh;object-fit:contain;margin:0 auto}
+.lb-close{position:absolute;top:.6rem;right:.7rem;min-height:40px;padding:.45rem .8rem;border:1px solid #777;background:#222;color:#fff;cursor:pointer}
+@media(min-width:900px){.gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}}
+@media(max-width:699px){.hero{gap:1.25rem;padding-top:calc(var(--hh) + 2rem);padding-bottom:2rem}.hero-photo{max-width:none}.hero-mosaic{height:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:.4rem}.hero-mosaic li:first-child{grid-row:auto}.hero-tile{aspect-ratio:4/5;height:auto}.hero-tile-caption{display:block;padding:.4rem .3rem;text-align:center}.hero-tile-caption strong,.hero-tile-caption small{display:block;font-size:.68rem;white-space:normal}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.wa-float{position:static;display:block;width:max-content;max-width:calc(100% - 2rem);margin:1rem 1rem 1.5rem auto}}
+@media(max-width:360px){.hero-tile-caption{padding:.3rem .15rem}.hero-tile-caption strong,.hero-tile-caption small{font-size:.62rem}}
+
 
 /* Store video cards */
 .store-videos-section{min-width:0;overflow:hidden}

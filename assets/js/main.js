@@ -36,8 +36,18 @@
     document.querySelectorAll('.g-item').forEach(function (b) { b.disabled = true; });
   }
 
-
-
+  var priceNodes = document.querySelectorAll('[data-catalogue-price]');
+  if (priceNodes.length) {
+    fetch('data/catalogue.json').then(function (response) {
+      if (!response.ok) throw new Error('Catalogue unavailable');
+      return response.json();
+    }).then(function (catalogue) {
+      priceNodes.forEach(function (node) {
+        var product = catalogue.products.find(function (item) { return item.slug === node.dataset.cataloguePrice; });
+        if (product) node.textContent = '₹' + Number(product.price).toLocaleString('en-IN');
+      });
+    }).catch(function () { priceNodes.forEach(function (node) { node.textContent = 'Price on request'; }); });
+  }
   var videoCatalogueUrl = document.currentScript && document.currentScript.src
     ? new URL('../../data/catalogue.json', document.currentScript.src).href
     : null;
