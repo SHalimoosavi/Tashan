@@ -105,7 +105,7 @@ for (const p of catalogue.products) {
     }
     if (!card?.includes('srcset=') || !card?.includes('loading="lazy"') || !card?.includes('width="720"') || !card?.includes('height="900"') || !card?.includes('alt="')) fail('product photo missing srcset/lazy/dimensions/alt: ' + p.name);
   }
-  const link = card?.match(/<a class="btn btn-red order-btn" href="([^"]+)" target="_blank" rel="noopener">Order on WhatsApp<\\/a>/);
+  const link = card?.match(/<a class="btn btn-red order-btn" href="([^"]+)" target="_blank" rel="noopener">Order on WhatsApp<\/a>/);
   const message = link ? decodeURIComponent((link[1].split('?text=')[1] || '')) : '';
   const expectedMessage = "Hi Tashan Clothing, I'd like to order " + p.name + " (from ₹" + p.price + "). Please share available sizes, colours and the final price. (" + p.keyword + ")";
   if (!link || message !== expectedMessage) fail('WhatsApp order link/message mismatch: ' + p.name);
