@@ -166,6 +166,7 @@ for(const p of catalogue.products){
 if(!read('index.html').includes('Pillar No. 36, Mehdipatnam Road, Rethibowli, Gudimalkapur, Mehdipatnam area, Hyderabad, Telangana 500006, India'))fail('homepage full verified address missing');
 if(!read('index.html').includes('Zaki Ali Najafi'))fail('owner not visible on homepage');
 if(!read('index.html').includes('name="twitter:image"'))fail('Twitter image missing');
+if(!read('assets/js/main.js').includes('../../data/catalogue.json'))fail('store video prices must load from data/catalogue.json');
 const homeHtml=read('index.html');
 if(!homeHtml.includes('src="assets/img/tashan-logo.webp?v=2"')||!homeHtml.includes('srcset="assets/img/tashan-logo-450.webp?v=2 450w, assets/img/tashan-logo.webp?v=2 1000w"'))fail('hero logo src/srcset missing or incorrect');
 if(!homeHtml.includes('width="1000" height="749" alt="Tashan Clothing logo" fetchpriority="high"'))fail('hero logo dimensions/alt/fetchpriority incorrect');
@@ -185,8 +186,55 @@ for(const p of ['',...slugs.map(s=>s+'/')])if(!sitemap.includes('<loc>'+BASE+p+'
 if(!read('robots.txt').includes(BASE+'sitemap.xml'))fail('robots.txt sitemap URL missing');
 const manifest=JSON.parse(read('site.webmanifest'));
 for(const icon of manifest.icons)if(!existsSync(icon.src.split('?')[0]))fail('manifest icon missing '+icon.src);
+
+const allowedVideoFiles = new Set([
+ 'assets/video/baggy-jeans-dark.mp4','assets/video/baggy-jeans-dark-poster.webp',
+ 'assets/video/baggy-jeans-light-wash.mp4','assets/video/baggy-jeans-light-wash-poster.webp',
+ 'assets/video/track-suit-cream.mp4','assets/video/track-suit-cream-poster.webp',
+ 'assets/video/.txt'
+]);
+for (const file of pages) {
+ const html=read(file);
+ const assetPath=(value)=>file==='index.html'?value:(value.startsWith('../')?value.slice(3):value);
+ const videoCards=[...html.matchAll(/<article class="store-video-card">[\s\S]*?<\/article>/g)];
+ for(const card of videoCards)if(!card[0].includes('data-video-price=')||!card[0].includes('data-video-order='))fail(file+': video card price/order must be catalogue-backed');
+ const videoTags=[...html.matchAll(/<video\b[\s\S]*?<\/video>/g)];
+ for (const match of videoTags) {
+  const tag=match[0];
+  const poster=tag.match(/\bposter="([^"]+)"/)?.[1];
+  const width=tag.match(/\bwidth="(\d+)"/)?.[1];
+  const height=tag.match(/\bheight="(\d+)"/)?.[1];
+  const aria=tag.match(/\baria-label="([^"]+)"/)?.[1];
+  const source=tag.match(/<source\b[^>]*src="([^"]+)"[^>]*type="video\/mp4"/)?.[1];
+  if(!poster||!existsSync(assetPath(poster)))fail(file+': video poster missing or does not exist');
+  else {const d=webpDimensions(assetPath(poster));if(!d||d.width!==540||d.height!==960)fail(file+': video poster must be 540x960');}
+  if(width!=='540'||height!=='960')fail(file+': video must declare 540x960 dimensions');
+  if(!aria)fail(file+': video missing aria-label');
+  if(!tag.includes('muted')||!tag.includes('loop')||!tag.includes('playsinline')||!tag.includes('preload="none"')||!tag.includes('controls'))fail(file+': video missing required playback attributes');
+  if(!source||!source.endsWith('.mp4')||!existsSync(assetPath(source)))fail(file+': video MP4 source missing or does not exist');
+  if(source&&!assetPath(source).startsWith('assets/video/'))fail(file+': video source must be under assets/video/');
+  if(poster&&!assetPath(poster).startsWith('assets/video/'))fail(file+': video poster must be under assets/video/');
+  if(/\bautoplay\b/.test(tag))fail(file+': video must not use autoplay attribute');
+ }
+ for(const match of html.matchAll(/(?:src|poster)="([^"]+\.(?:mp4|webm|ogg|webp))"/g)){
+  const ref=match[1];
+  if(ref.endsWith('.mp4')||ref.endsWith('-poster.webp')){
+   if(!assetPath(ref).startsWith('assets/video/'))fail(file+': video asset referenced outside assets/video/: '+ref);
+   if(!allowedVideoFiles.has(assetPath(ref)))fail(file+': unapproved video asset reference: '+ref);
+  }
+ }
+}
+for(const file of readdirSync('assets/video')){
+ const path='assets/video/'+file;
+ if(file.endsWith('.mp4')){
+  if(statSync(path).size>2*1024*1024)fail(path+': video exceeds 2 MB');
+  if(!allowedVideoFiles.has(path))fail('unapproved video file: '+path);
+ }
+}
+
 const allowed=new Set([
  'assets/css/styles.css','assets/js/main.js',
+ ...[...allowedVideoFiles],
  'assets/img/tashan-logo.webp','assets/img/tashan-logo.png','assets/img/tashan-logo-450.webp','assets/img/favicon-64.png',
  'assets/img/icon-192.png','assets/img/icon-512.png','assets/img/apple-touch-icon.png','assets/img/tashan-clothing-og.jpg',
  ...catalogue.products.filter(p=>p.photo).flatMap(p=>['assets/img/products/'+p.slug+'.webp','assets/img/products/'+p.slug+'-400.webp'])
