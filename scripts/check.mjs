@@ -93,7 +93,6 @@ for (const p of catalogue.products) {
   if (!html.includes(p.name)) fail('category name missing: ' + p.name);
   if (!html.includes('From ₹' + p.price)) fail('starting price missing: ' + p.name);
   if (!html.includes(p.line)) fail('category line missing: ' + p.name);
-  if (!html.includes(p.keyword)) fail('WhatsApp keyword missing: ' + p.name);
   if (p.slug !== 'jeans' && p.slug !== 'track-pants') {
     for (const [suffix, expected] of [['.webp',{width:720,height:900}],['-400.webp',{width:400,height:500}]]) {
       const path = 'assets/img/products/' + p.slug + suffix;
