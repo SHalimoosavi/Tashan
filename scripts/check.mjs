@@ -10,12 +10,14 @@ const read = (p) => readFileSync(p,'utf8');
 const catalogue = JSON.parse(read('data/catalogue.json'));
 const slugs = catalogue.products.map(p=>p.slug);
 const pages = ['index.html',...slugs.map(s=>s+'/index.html'),'404.html'];
+const removedLogoFiles = ['assets/img/favicon.svg'];
 const oldFiles = [
  'assets/img/tashan-store-signage.webp','assets/img/tashan-store-signage-400.webp',
  'assets/img/mens-dark-wide-leg-jeans.webp','assets/img/mens-light-wash-distressed-jeans.webp',
  'assets/img/mens-grey-crew-neck-sweatshirt.webp','assets/img/favicon.svg'
 ];
 for (const p of oldFiles) if (existsSync(p)) fail('legacy asset still exists: '+p);
+for (const p of removedLogoFiles) if (existsSync(p)) fail('removed logo asset still exists: '+p);
 const textFiles = [];
 function collectText(dir) {
  for (const ent of readdirSync(dir,{withFileTypes:true})) {
@@ -38,13 +40,17 @@ function webpDimensions(path) {
  let o=12;
  while(o+8<=b.length){
   const chunk=b.toString('ascii',o,o+4), size=b.readUInt32LE(o+4), p=o+8;
-  if(chunk==='VP8X'&&p+10<=b.length)return{width:1+b.readUIntLE(p+4,3),height:1+b.readUIntLE(p+7,3)};
-  if(chunk==='VP8L'&&p+5<=b.length&&b[p]===0x2f)return{width:1+b[p+1]+((b[p+2]&0x3f)<<8),height:1+(b[p+2]>>6)+(b[p+3]<<2)+((b[p+4]&0x0f)<<10)};
+  if(chunk==='VP8X'&&p+10<=b.length)return{width:1+b.readUIntLE(p+4,3),height:1+b.readUIntLE(p+7,3),alpha:!!(b[p]&16)};
+  if(chunk==='VP8L'&&p+5<=b.length&&b[p]===0x2f)return{width:1+b[p+1]+((b[p+2]&0x3f)<<8),height:1+(b[p+2]>>6)+(b[p+3]<<2)+((b[p+4]&0x0f)<<10),alpha:!!(b[p+4]&16)};
   if(chunk==='VP8 '&&p+10<=b.length&&b[p+3]===0x9d&&b[p+4]===1&&b[p+5]===0x2a)return{width:b.readUInt16LE(p+6)&0x3fff,height:b.readUInt16LE(p+8)&0x3fff};
   o=p+size+(size%2);
  }
  return null;
 }
+function pngDimensions(path){const b=readFileSync(path);if(b.toString('hex',0,8)!=='89504e470d0a1a0a')return null;return{width:b.readUInt32BE(16),height:b.readUInt32BE(20),alpha:[4,6].includes(b[25])};}
+function jpegDimensions(path){const b=readFileSync(path);if(b[0]!==0xff||b[1]!==0xd8)return null;let o=2;while(o<b.length){if(b[o]!==0xff){o++;continue;}const m=b[o+1],n=b.readUInt16BE(o+2);if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(m))return{width:b.readUInt16BE(o+7),height:b.readUInt16BE(o+5)};o+=2+n;}return null;}
+const expectedImages=[['assets/img/tashan-logo.webp',1000,749,'webp',true],['assets/img/tashan-logo.png',1000,749,'png',true],['assets/img/tashan-logo-450.webp',450,337,'webp',true],['assets/img/favicon-64.png',64,64,'png',true],['assets/img/icon-192.png',192,192,'png',false],['assets/img/icon-512.png',512,512,'png',false],['assets/img/apple-touch-icon.png',180,180,'png',false],['assets/img/tashan-clothing-og.jpg',1200,630,'jpg',false]];
+for(const [p,w,h,fmt,alpha] of expectedImages){if(!existsSync(p)){fail('required brand image missing: '+p);continue;}const d=fmt==='webp'?webpDimensions(p):fmt==='png'?pngDimensions(p):jpegDimensions(p);if(!d||d.width!==w||d.height!==h)fail(p+' expected '+w+'x'+h+' got '+JSON.stringify(d));if(alpha&&d&&d.alpha!==true)fail(p+' must retain transparency');if(!alpha&&fmt==='png'&&d&&d.alpha!==false)fail(p+' must be opaque white artwork');}
 function plain(s){return s.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();}
 const titles=[],descriptions=[];
 for(const file of pages){
@@ -160,6 +166,12 @@ for(const p of catalogue.products){
 if(!read('index.html').includes('Pillar No. 36, Mehdipatnam Road, Rethibowli, Gudimalkapur, Mehdipatnam area, Hyderabad, Telangana 500006, India'))fail('homepage full verified address missing');
 if(!read('index.html').includes('Zaki Ali Najafi'))fail('owner not visible on homepage');
 if(!read('index.html').includes('name="twitter:image"'))fail('Twitter image missing');
+const homeHtml=read('index.html');
+if(!homeHtml.includes('src="assets/img/tashan-logo.webp?v=2"')||!homeHtml.includes('srcset="assets/img/tashan-logo-450.webp?v=2 450w, assets/img/tashan-logo.webp?v=2 1000w"'))fail('hero logo src/srcset missing or incorrect');
+if(!homeHtml.includes('width="1000" height="749" alt="Tashan Clothing logo" fetchpriority="high"'))fail('hero logo dimensions/alt/fetchpriority incorrect');
+if(!homeHtml.includes('assets/img/tashan-logo.png?v=2'))fail('JSON-LD PNG logo URL missing');
+for(const page of pages){const body=read(page);if(page!=='404.html'&&!body.includes('brand-wordmark'))fail(page+': TASHAN header wordmark missing');if(/<a class="brand"[^>]*><img/.test(body))fail(page+': image-based header logo remains');if(!body.includes('favicon-64.png?v=2'))fail(page+': favicon cache version missing');if(page!=='404.html'&&(!body.includes('tashan-clothing-og.jpg?v=2')||!body.includes('tashan-logo.png?v=2')))fail(page+': refreshed OG/Twitter/JSON-LD logo URL missing');}
+
 if(!read('index.html').includes('assets/img/tashan-clothing-og.jpg'))fail('OG image missing');
 if(!read('index.html').includes('maps.app.goo.gl/PUaPwjbn9ULBw21NA'))fail('Google Maps directions link missing');
 if(!read('index.html').includes('output=embed')||!read('index.html').includes('loading="lazy"'))fail('lazy Google Maps iframe missing');
@@ -172,7 +184,7 @@ const sitemap=read('sitemap.xml');
 for(const p of ['',...slugs.map(s=>s+'/')])if(!sitemap.includes('<loc>'+BASE+p+'</loc>'))fail('sitemap missing '+BASE+p);
 if(!read('robots.txt').includes(BASE+'sitemap.xml'))fail('robots.txt sitemap URL missing');
 const manifest=JSON.parse(read('site.webmanifest'));
-for(const icon of manifest.icons)if(!existsSync(icon.src))fail('manifest icon missing '+icon.src);
+for(const icon of manifest.icons)if(!existsSync(icon.src.split('?')[0]))fail('manifest icon missing '+icon.src);
 const allowed=new Set([
  'assets/css/styles.css','assets/js/main.js',
  'assets/img/tashan-logo.webp','assets/img/tashan-logo-450.webp','assets/img/favicon-64.png',
