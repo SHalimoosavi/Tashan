@@ -1,0 +1,93 @@
+{
+  "currency": "INR",
+  "products": [
+    {
+      "slug": "shirts",
+      "name": "Casual Shirts",
+      "price": 599,
+      "line": "Easy fits. Everyday styling. Effortless TASHAN.",
+      "keyword": "SHIRTS",
+      "photo": true
+    },
+    {
+      "slug": "cargos",
+      "name": "Cargos",
+      "price": 1199,
+      "line": "Utility-inspired. Street-ready. Built for the fit.",
+      "keyword": "CARGOS",
+      "photo": true
+    },
+    {
+      "slug": "windcheaters",
+      "name": "Windbreakers & Windcheaters",
+      "price": 899,
+      "line": "Lightweight layers made to complete the fit.",
+      "keyword": "WINDCHEATERS",
+      "photo": true
+    },
+    {
+      "slug": "hoodies",
+      "name": "Hoodies",
+      "price": 999,
+      "line": "Comfort meets everyday street style.",
+      "keyword": "HOODIES",
+      "photo": true
+    },
+    {
+      "slug": "jackets",
+      "name": "Jackets",
+      "price": 1499,
+      "line": "The layer that changes the whole fit.",
+      "keyword": "JACKETS",
+      "photo": true
+    },
+    {
+      "slug": "polo-t-shirts",
+      "name": "Polo T-Shirts",
+      "price": 599,
+      "line": "A sharper take on everyday wear.",
+      "keyword": "POLOS",
+      "photo": true
+    },
+    {
+      "slug": "full-sleeve-t-shirts",
+      "name": "Full Sleeve T-Shirts",
+      "price": 599,
+      "line": "More coverage. More styling options. More TASHAN.",
+      "keyword": "FULL SLEEVE",
+      "photo": true
+    },
+    {
+      "slug": "oversized-t-shirts",
+      "name": "Oversized T-Shirts",
+      "price": 599,
+      "line": "Relaxed fits. Bold looks. Everyday TASHAN.",
+      "keyword": "OVERSIZED",
+      "photo": true
+    },
+    {
+      "slug": "t-shirts",
+      "name": "T-Shirts",
+      "price": 499,
+      "line": "One rack. Multiple styles. Multiple fits.",
+      "keyword": "T-SHIRTS",
+      "photo": true
+    },
+    {
+      "slug": "jeans",
+      "name": "Jeans",
+      "price": 799,
+      "line": "One collection. Multiple fits. Your choice.",
+      "keyword": "JEANS",
+      "photo": false
+    },
+    {
+      "slug": "track-pants",
+      "name": "Track Pants",
+      "price": 699,
+      "line": "Comfort meets everyday street style.",
+      "keyword": "TRACKS",
+      "photo": false
+    }
+  ]
+}
