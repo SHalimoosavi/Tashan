@@ -1,0 +1,40 @@
+# Tashan Clothing
+
+Tashan Clothing is a men's clothing store in Mehdipatnam, Hyderabad, Telangana, India.
+Owner: Zaki Ali Najafi.
+Address: Pillar No. 36, Mehdipatnam Road, Rethibowli, Gudimalkapur, Mehdipatnam area, Hyderabad, Telangana 500006, India.
+Phone and WhatsApp: +91 90009 00130.
+Email: clothingtashan@gmail.com.
+Instagram: https://www.instagram.com/tashann2026/
+Google Maps: https://maps.app.goo.gl/PUaPwjbn9ULBw21NA
+Website: https://shalimoosavi.github.io/Tashan/
+
+Categories and starting prices:
+- Casual Shirts: ₹599
+- Cargos: ₹1,199
+- Windbreakers & Windcheaters: ₹899
+- Hoodies: ₹999
+- Jackets: ₹1,499
+- Polo T-Shirts: ₹599
+- Full Sleeve T-Shirts: ₹599
+- Oversized T-Shirts: ₹599
+- T-Shirts: ₹499
+- Jeans: ₹799
+- Track Pants: ₹699
+
+Prices and sizes vary by design. Orders are confirmed on WhatsApp. Delivery available. Delivery charges apply.
+
+Category pages:
+- https://shalimoosavi.github.io/Tashan/shirts/
+- https://shalimoosavi.github.io/Tashan/cargos/
+- https://shalimoosavi.github.io/Tashan/windcheaters/
+- https://shalimoosavi.github.io/Tashan/hoodies/
+- https://shalimoosavi.github.io/Tashan/jackets/
+- https://shalimoosavi.github.io/Tashan/polo-t-shirts/
+- https://shalimoosavi.github.io/Tashan/full-sleeve-t-shirts/
+- https://shalimoosavi.github.io/Tashan/oversized-t-shirts/
+- https://shalimoosavi.github.io/Tashan/t-shirts/
+- https://shalimoosavi.github.io/Tashan/jeans/
+- https://shalimoosavi.github.io/Tashan/track-pants/
+
+Orders are handled directly on WhatsApp. This website does not provide cart, checkout or online payment.

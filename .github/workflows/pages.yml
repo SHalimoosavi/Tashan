@@ -18,12 +18,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Validate links, assets, SEO tags and JSON-LD
+      - name: Validate pages, assets, SEO, structured data and sitemap
         run: node scripts/check.mjs
-      - name: Assemble site
+      - name: Assemble static site
         run: |
           mkdir _site
-          cp -r index.html 404.html robots.txt sitemap.xml site.webmanifest .nojekyll assets _site/
+          cp -r index.html 404.html robots.txt sitemap.xml site.webmanifest llms.txt .nojekyll assets shirts cargos windcheaters hoodies jackets polo-t-shirts full-sleeve-t-shirts oversized-t-shirts t-shirts jeans track-pants _site/
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

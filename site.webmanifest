@@ -1,11 +1,11 @@
 {
   "name": "Tashan Clothing",
   "short_name": "Tashan",
-  "description": "Men's clothing store in Mehdipatnam, Hyderabad.",
+  "description": "Curated men's fashion. New drops every week.",
   "start_url": "/Tashan/",
   "scope": "/Tashan/",
   "display": "browser",
-  "background_color": "#17181B",
+  "background_color": "#ffffff",
   "theme_color": "#17181B",
   "icons": [
     {"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
