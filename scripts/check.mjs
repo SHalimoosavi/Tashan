@@ -5,6 +5,30 @@ let errors = 0;
 const fail = (m) => { errors++; console.error('FAIL ' + m); };
 const BASE = 'https://shalimoosavi.github.io/Tashan/';
 const read = (p) => readFileSync(p, 'utf8');
+function webpDimensions(path) {
+  const b = readFileSync(path);
+  if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WEBP') return null;
+  let offset = 12;
+  while (offset + 8 <= b.length) {
+    const chunk = b.toString('ascii', offset, offset + 4);
+    const size = b.readUInt32LE(offset + 4);
+    const p = offset + 8;
+    if (chunk === 'VP8X' && p + 10 <= b.length) {
+      return { width: 1 + b.readUIntLE(p + 4, 3), height: 1 + b.readUIntLE(p + 7, 3) };
+    }
+    if (chunk === 'VP8L' && p + 5 <= b.length && b[p] === 0x2f) {
+      return {
+        width: 1 + b[p + 1] + ((b[p + 2] & 0x3f) << 8),
+        height: 1 + (b[p + 2] >> 6) + (b[p + 3] << 2) + ((b[p + 4] & 0x0f) << 10)
+      };
+    }
+    if (chunk === 'VP8 ' && p + 10 <= b.length && b[p + 3] === 0x9d && b[p + 4] === 0x01 && b[p + 5] === 0x2a) {
+      return { width: b.readUInt16LE(p + 6) & 0x3fff, height: b.readUInt16LE(p + 8) & 0x3fff };
+    }
+    offset = p + size + (size % 2);
+  }
+  return null;
+}
 const html = read('index.html');
 const catalogue = JSON.parse(read('data/catalogue.json'));
 const oldFiles = [
@@ -71,13 +95,20 @@ for (const p of catalogue.products) {
   if (!html.includes(p.line)) fail('category line missing: ' + p.name);
   if (!html.includes(p.keyword)) fail('WhatsApp keyword missing: ' + p.name);
   if (p.slug !== 'jeans' && p.slug !== 'track-pants') {
-    for (const suffix of ['.webp','-400.webp']) {
+    for (const [suffix, expected] of [['.webp',{width:720,height:900}],['-400.webp',{width:400,height:500}]]) {
       const path = 'assets/img/products/' + p.slug + suffix;
       if (!existsSync(path)) fail('missing product photo: ' + path);
+      else {
+        const actual = webpDimensions(path);
+        if (!actual || actual.width !== expected.width || actual.height !== expected.height) fail(path + ': expected ' + expected.width + 'x' + expected.height + ', got ' + JSON.stringify(actual));
+      }
     }
     if (!card?.includes('srcset=') || !card?.includes('loading="lazy"') || !card?.includes('width="720"') || !card?.includes('height="900"') || !card?.includes('alt="')) fail('product photo missing srcset/lazy/dimensions/alt: ' + p.name);
   }
-  if (card && (!card.includes('Order on WhatsApp') || !card.includes('target="_blank"') || !card.includes('rel="noopener"') || !card.includes('https://wa.me/919000900130?text='))) fail('category order link is not direct WhatsApp: ' + p.name);
+  const link = card?.match(/<a class="btn btn-red order-btn" href="([^"]+)" target="_blank" rel="noopener">Order on WhatsApp<\\/a>/);
+  const message = link ? decodeURIComponent((link[1].split('?text=')[1] || '')) : '';
+  const expectedMessage = "Hi Tashan Clothing, I'd like to order " + p.name + " (from ₹" + p.price + "). Please share available sizes, colours and the final price. (" + p.keyword + ")";
+  if (!link || message !== expectedMessage) fail('WhatsApp order link/message mismatch: ' + p.name);
 }
 for (const name of ['Jeans','Track Pants','Sweatshirts']) if (!html.includes(name) || !html.includes('Photo coming soon')) fail('dark photo-coming-soon tile missing: ' + name);
 if (!html.includes('Ask for price')) fail('Sweatshirts price note missing');
