@@ -67,16 +67,18 @@ for(const file of pages){
  for(const m of source.matchAll(/\s(?:href|src)="([^"]+)"/g)){
   const raw=m[1];
   if(!raw||/^(https?:|mailto:|tel:|data:|javascript:)/i.test(raw))continue;
-  const u=new URL(raw,'https://local.invalid/'+file);
-  let pathname=decodeURIComponent(u.pathname);
-  if(pathname.startsWith('/Tashan/'))pathname=pathname.slice(8);
-  if(pathname.startsWith('/'))pathname=pathname.slice(1);
-  let target=pathname?resolve(pathname):resolve(file);
+  const [pathAndQuery,hashPart] = raw.split('#');
+  const pathOnly = (pathAndQuery||'').split('?')[0];
+  let target;
+  if(pathOnly.startsWith('/Tashan/')) target=resolve(pathOnly.slice(8));
+  else if(pathOnly.startsWith('/')) target=resolve(pathOnly.slice(1));
+  else if(pathOnly) target=resolve(dirname(file),decodeURIComponent(pathOnly));
+  else target=resolve(file);
   if(existsSync(target)&&statSync(target).isDirectory())target=join(target,'index.html');
   if(!existsSync(target))fail(file+': broken internal reference '+raw+' -> '+target);
-  else if(u.hash){
+  else if(hashPart){
    const targetHtml=read(target);
-   if(![...targetHtml.matchAll(/\sid="([^"]+)"/g)].some(x=>x[1]===decodeURIComponent(u.hash.slice(1))))fail(file+': broken fragment '+raw);
+   if(![...targetHtml.matchAll(/\sid="([^"]+)"/g)].some(x=>x[1]===decodeURIComponent(hashPart)))fail(file+': broken fragment '+raw);
   }
  }
  for(const m of source.matchAll(/\ssrcset="([^"]+)"/g)){
