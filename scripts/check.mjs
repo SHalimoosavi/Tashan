@@ -187,7 +187,7 @@ const manifest=JSON.parse(read('site.webmanifest'));
 for(const icon of manifest.icons)if(!existsSync(icon.src.split('?')[0]))fail('manifest icon missing '+icon.src);
 const allowed=new Set([
  'assets/css/styles.css','assets/js/main.js',
- 'assets/img/tashan-logo.webp','assets/img/tashan-logo-450.webp','assets/img/favicon-64.png',
+ 'assets/img/tashan-logo.webp','assets/img/tashan-logo.png','assets/img/tashan-logo-450.webp','assets/img/favicon-64.png',
  'assets/img/icon-192.png','assets/img/icon-512.png','assets/img/apple-touch-icon.png','assets/img/tashan-clothing-og.jpg',
  ...catalogue.products.filter(p=>p.photo).flatMap(p=>['assets/img/products/'+p.slug+'.webp','assets/img/products/'+p.slug+'-400.webp'])
 ]);
