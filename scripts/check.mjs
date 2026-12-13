@@ -92,7 +92,7 @@ for(const file of pages){
   for(const candidate of m[1].split(',')){
    const u=candidate.trim().split(/\s+/)[0];
    if(!u||/^(https?:|data:)/.test(u))continue;
-   const target=resolve(dirname(file),u);
+   const target=resolve(dirname(file),u.split('?')[0]);
    if(!existsSync(target))fail(file+': missing srcset image '+u);
   }
  }
