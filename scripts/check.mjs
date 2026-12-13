@@ -189,8 +189,53 @@ for(const p of ['',...slugs.map(s=>s+'/')])if(!sitemap.includes('<loc>'+BASE+p+'
 if(!read('robots.txt').includes(BASE+'sitemap.xml'))fail('robots.txt sitemap URL missing');
 const manifest=JSON.parse(read('site.webmanifest'));
 for(const icon of manifest.icons)if(!existsSync(icon.src.split('?')[0]))fail('manifest icon missing '+icon.src);
+
+const allowedVideoFiles = new Set([
+ 'assets/video/baggy-jeans-dark.mp4','assets/video/baggy-jeans-dark-poster.webp',
+ 'assets/video/baggy-jeans-light-wash.mp4','assets/video/baggy-jeans-light-wash-poster.webp',
+ 'assets/video/track-suit-cream.mp4','assets/video/track-suit-cream-poster.webp'
+]);
+const referencedVideoFiles = new Set();
+for (const file of pages) {
+ const html=read(file);
+ const assetPath=(value)=>file==='index.html'?value:(value.startsWith('../')?value.slice(3):value);
+ const videoTags=[...html.matchAll(/<video\b[\s\S]*?<\/video>/g)];
+ const videoCards=[...html.matchAll(/<article class="store-video-card">[\s\S]*?<\/article>/g)];
+ for(const card of videoCards) {
+  if(!card[0].includes('data-video-price=')||!card[0].includes('data-video-order='))fail(file+': video card price/order must be catalogue-backed');
+ }
+ for (const match of videoTags) {
+  const tag=match[0];
+  const poster=tag.match(/\bposter="([^"]+)"/)?.[1];
+  const width=tag.match(/\bwidth="(\d+)"/)?.[1];
+  const height=tag.match(/\bheight="(\d+)"/)?.[1];
+  const aria=tag.match(/\baria-label="([^"]+)"/)?.[1];
+  const source=tag.match(/<source\b[^>]*src="([^"]+)"[^>]*type="video\/mp4"/)?.[1];
+  if(!poster||!existsSync(assetPath(poster)))fail(file+': video poster missing or does not exist');
+  else {const d=webpDimensions(assetPath(poster));if(!d||d.width!==540||d.height!==960)fail(file+': video poster must be 540x960');}
+  if(width!=='540'||height!=='960')fail(file+': video must declare 540x960 dimensions');
+  if(!aria)fail(file+': video missing aria-label');
+  if(!tag.includes('muted')||!tag.includes('loop')||!tag.includes('playsinline')||!tag.includes('preload="none"')||!tag.includes('controls'))fail(file+': video missing required playback attributes');
+  if(!source||!source.endsWith('.mp4')||!existsSync(assetPath(source)))fail(file+': video MP4 source missing or does not exist');
+  if(source&&!assetPath(source).startsWith('assets/video/'))fail(file+': video source must be under assets/video/');
+  if(poster&&!assetPath(poster).startsWith('assets/video/'))fail(file+': video poster must be under assets/video/');
+  if(source)referencedVideoFiles.add(assetPath(source));
+  if(poster)referencedVideoFiles.add(assetPath(poster));
+  if(/\bautoplay\b/.test(tag))fail(file+': video must not use autoplay attribute');
+ }
+ const expectedVideos=file==='index.html'?3:file==='jeans/index.html'?2:file==='track-pants/index.html'?1:0;
+ if(videoTags.length!==expectedVideos)fail(file+': expected '+expectedVideos+' video(s), found '+videoTags.length);
+}
+for(const path of allowedVideoFiles)if(!referencedVideoFiles.has(path))fail('video asset is not referenced by a page: '+path);
+for(const file of readdirSync('assets/video')){
+ const path='assets/video/'+file;
+ if(!allowedVideoFiles.has(path))fail('unapproved video asset: '+path);
+ if(file.endsWith('.mp4')&&statSync(path).size>2*1024*1024)fail(path+': video exceeds 2 MB');
+}
+
 const allowed=new Set([
  'assets/css/styles.css','assets/js/main.js',
+ ...allowedVideoFiles,
  'assets/img/tashan-logo.webp','assets/img/tashan-logo.png','assets/img/tashan-logo-450.webp','assets/img/favicon-64.png',
  'assets/img/icon-192.png','assets/img/icon-512.png','assets/img/apple-touch-icon.png','assets/img/tashan-clothing-og.jpg',
  ...catalogue.products.filter(p=>p.photo).flatMap(p=>['assets/img/products/'+p.slug+'.webp','assets/img/products/'+p.slug+'-400.webp'])
