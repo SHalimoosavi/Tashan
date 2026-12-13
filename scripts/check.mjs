@@ -115,7 +115,9 @@ for(const file of pages){
    if(!person||person.name!=='Zaki Ali Najafi'||person.jobTitle!=='Owner'||person.worksFor?.['@id']!==BASE+'#store')fail(file+': owner Person schema incorrect');
    if(!isHome&&!graph.some(x=>x['@type']==='BreadcrumbList'))fail(file+': BreadcrumbList missing');
    if(!isHome&&!graph.some(x=>x['@type']==='CollectionPage'))fail(file+': CollectionPage missing');
-   const visible=[...source.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(x=>[plain(x[1]),plain(x[2])]);
+   const faqSection=source.match(/<section\b[^>]*id="faq"[\s\S]*?<\/section>/)?.[0]||'';
+   if(!faqSection)fail(file+': visible FAQ section with id=faq missing');
+   const visible=[...faqSection.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(x=>[plain(x[1]),plain(x[2])]);
    const faq=graph.find(x=>x['@type']==='FAQPage');
    const structured=(faq?.mainEntity||[]).map(x=>[x.name,x.acceptedAnswer?.text]);
    if(JSON.stringify(visible)!==JSON.stringify(structured))fail(file+': visible FAQ does not match FAQPage JSON-LD');
