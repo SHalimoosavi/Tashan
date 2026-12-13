@@ -30,7 +30,7 @@ jobs:
         if: github.event_name != 'pull_request'
         with: { path: _site }
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     environment:
